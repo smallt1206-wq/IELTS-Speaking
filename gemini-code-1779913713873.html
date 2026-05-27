@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Speaking Daily Practice Tool</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: white;
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+        .filter-section {
+            margin-bottom: 25px;
+        }
+        select {
+            padding: 10px 15px;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            width: 100%;
+            max-width: 300px;
+            outline: none;
+            cursor: pointer;
+        }
+        .card {
+            background: #fafbfc;
+            border: 2px solid #eef2f5;
+            border-radius: 12px;
+            padding: 30px 20px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background-color: #34495e;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+        .question-text {
+            font-size: 1.35rem;
+            line-height: 1.6;
+            color: #2c3e50;
+            word-break: break-word;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.2);
+        }
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-1px);
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        .stats {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>雅思口說每日抽題系統</h1>
+    <div class="subtitle">IELTS Speaking Practice</div>
+    
+    <!-- 分類篩選選單 -->
+    <div class="filter-section">
+        <select id="categorySelect" onchange="updatePoolCount()">
+            <option value="all">🔄 所有主題隨機抽題</option>
+            <option value="art">🎨 藝術與文化 (Art & Culture)</option>
+            <option value="edu_teach">🏫 教育與教學 (Education & Teaching)</option>
+            <option value="env">🌱 環境與動物保護 (Environment & Wildlife)</option>
+            <option value="food">🍽️ 飲食與文化 (Food & Dining)</option>
+            <option value="first">🚀 人生初體驗 (First-Time Experiences)</option>
+            <option value="personal">📖 個人經歷與過往回憶 (Personal)</option>
+            <option value="annoy">😤 惱人事物與生活習慣 (Annoyances)</option>
+            <option value="money">💰 金錢、消費與理財 (Money & Finance)</option>
+            <option value="love">❤️ 戀愛、約會與婚姻 (Love & Marriage)</option>
+            <option value="free">🎯 休閒生活與嗜好 (Free Time & Hobbies)</option>
+            <option value="happy">😊 幸福感與心理狀態 (Happiness)</option>
+            <option value="school">🎒 教育體制與學校生活 (School Life)</option>
+        </select>
+    </div>
+
+    <!-- 題目顯示區域 -->
+    <div class="card">
+        <div class="badge" id="categoryBadge">START</div>
+        <div class="question-text" id="questionDisplay">準備好了嗎？請選擇主題或直接點擊下方按鈕開始抽題！</div>
+    </div>
+
+    <!-- 操作按鈕 -->
+    <div class="btn-group">
+        <button onclick="drawQuestion()">Next Question 🎲</button>
+    </div>
+
+    <!-- 題目總數統計（讓你心裡有數） -->
+    <div class="stats" id="statsDisplay">目前題庫總計: 169 題</div>
+</div>
+
+<script>
+    // 完整的分類題庫數據
+    const questionBank = {
+        art: [
+            "Describe your favorite shop. You should say: where it is, how often you go there, what it sells, and explain why you think it is a good shop.",
+            "Describe a good law. You should say: what it is, who is affected by it, and why you think it is good.",
+            "Are you good at art?",
+            "Did you learn art at school when you were a child?",
+            "What kind of art do you like?",
+            "Is art popular in your country?",
+            "Have you ever been to an art gallery?",
+            "Do you think children can benefit from going to art galleries?",
+            "What kind of art do you enjoy?",
+            "What are the traditional art forms in your country?",
+            "What makes a good painting?",
+            "Do you think children should study art at school?",
+            "How can children benefit from learning art?",
+            "How has art changed in the last few decades in your country?"
+        ],
+        edu_teach: [
+            "What makes a good student?",
+            "What role should the teacher have in the classroom?",
+            "Do you think computers will one day replace teachers in the classroom?",
+            "How has teaching changed in your country in the last few decades?",
+            "What is the difference between the way children learn and the way adults learn?",
+            "How can a teacher make lessons for children more interesting?"
+        ],
+        env: [
+            "What are the biggest environmental problems in your country?",
+            "What should individuals be doing to protect the natural environment?",
+            "Is pollution a problem in your country?",
+            "How could the government help prevent pollution?",
+            "Do you think young people today are more aware of environmental problems compared to the older generation?",
+            "Do you think it's important to protect trees?",
+            "Do you think more money should be spent on protecting wild animals?",
+            "Do you think zoos are important?"
+        ],
+        food: [
+            "Do you think diet is important?",
+            "What is a balanced diet?",
+            "What is the typical diet of people in your country?",
+            "Do many people eat in restaurants in your country?",
+            "Why do some people enjoy eating out?",
+            "What's the difference between restaurant food and home-cooked food?",
+            "What do you think about when you think of 'food'?",
+            "How often do you think about food?",
+            "Can you eat anything? What can't you eat? Why?",
+            "Can you go without food for a whole day?",
+            "Do you have to watch what you eat?",
+            "What is your favorite food for breakfast, lunch, and dinner?",
+            "What do you think about the food in your country?",
+            "What do you think about fast food?",
+            "How often do you eat out at restaurants?",
+            "What kinds of international cuisine (other countries' food) do you like?",
+            "Are you fussy or picky about the food you eat?",
+            "Have your favorite kinds of food changed over the years?",
+            "Do you think fast food is the same as junk food? What's the difference?",
+            "What do you think about food additives and preservatives?",
+            "Do you care where the food you eat comes from?",
+            "What national dishes from your country would you recommend to tourists?",
+            "What do you think food will be like in the future?",
+            "How has the food changed in your country over the last five years?",
+            "Do you prefer eating at home or eating out?",
+            "How much money do you spend on food every day, week, and month?",
+            "What is your favorite fast food?",
+            "Is fast food popular in Taiwan? If so, why?",
+            "What kind of food do you like to eat?",
+            "What kind of food do you not like to eat?",
+            "Are there any changes in your food preferences from when you were younger?",
+            "What is your favorite restaurant? Why?",
+            "Do you eat food from other countries? If yes, which country's food do you like best?",
+            "If a foreigner is in Taiwan, what Taiwanese foods would you recommend they eat?",
+            "What is your favorite food that your mother makes?",
+            "What is something you eat almost every day besides rice?",
+            "What beverage do you like to drink?",
+            "What kind of snacks do you like?",
+            "How often do you cook?",
+            "How good are you at cooking?",
+            "What are some things that you can cook?",
+            "What dish or food are you best at cooking?",
+            "Do you think you can cook better than your mother?",
+            "Who is a better cook: your mother or your grandmother?",
+            "Are cooking shows popular in your country? Do you watch any cooking shows?",
+            "What is the hardest thing to cook?",
+            "What are some of the advantages and disadvantages of cooking your meals at home?",
+            "Is it important for husbands to know how to cook?",
+            "Does your father cook?",
+            "Who is the best cook you know?",
+            "Would you like to be a chef? Why?",
+            "If you had your own personal chef, what meal would you ask for most?",
+            "How hard is it to become a chef? What do you have to do to become a chef?"
+        ],
+        first: [
+            "When was the first time you used the Internet? How was it?",
+            "When was the first time you went to the cinema? What did you see?",
+            "When was the first time you used a mobile phone? Who did you call?",
+            "When was the first time you thought life was great? What happened?",
+            "When was the first time you traveled alone? Where did you go?",
+            "When was the first time you had some real money? How did you feel?",
+            "When was the first time you thought the world was a dangerous place?",
+            "When was the first time you smoked or drank alcohol?",
+            "When was the first time you flew? What was it like?",
+            "When was the first time you bought someone a present?",
+            "When was the first time you fell in love with someone or something?",
+            "When was the first time you studied English? Did you like it?",
+            "When was the first time you bought something expensive? Do you still have it?",
+            "When was the first time you met your best friend? Was it instant friendship?",
+            "When was the first time you heard your favorite song?",
+            "When was the first time you earned some money? Was it worth it?",
+            "When was the first time you decided on your own hairstyle? Did it look fantastic?",
+            "When was the first time you failed or did poorly in an exam?",
+            "When was the first time you regretted doing something? Do you still regret it?",
+            "When was the first time you remember feeling real pain? What happened?"
+        ],
+        personal: [
+            "Have you ever felt like giving up studying English?",
+            "Have you ever had a fight and lost?",
+            "Have you ever told a big lie to your parents?",
+            "Have you ever done anything illegal?",
+            "Have you ever eaten something quite strange?",
+            "Have you ever made someone you love very angry?",
+            "Have you ever lost some money?",
+            "Have you ever broken a bone?",
+            "Have you ever been on a really exciting holiday in another country?",
+            "Have you ever cried while watching the news?",
+            "Have you ever dreamed about being famous?",
+            "Have you ever lost your temper and gotten really angry in public?",
+            "Have you ever raised money for charity?",
+            "Have you ever sent someone an email and then regretted sending it?",
+            "Have you ever broken something and pretended it wasn't you who broke it?",
+            "Have you ever fallen in love at first sight?",
+            "Have you ever won a prize that you thought was a bad prize?",
+            "Have you ever met anyone famous?",
+            "Have you ever lent someone something and they didn't give it back?"
+        ],
+        annoy: [
+            "What annoys you about living where you live now?",
+            "What annoys you about taking the MRT to school or work?",
+            "What annoys you about driving a car?",
+            "What annoys you most about living at home with your family?",
+            "Do you think you have habits that annoy other people?",
+            "Does it annoy you when people kiss in public?",
+            "Do you get annoyed when someone cuts in front of you when you are waiting in line?",
+            "What are some new pet peeves you have as a result of recent technology (e.g., cell phone use)?",
+            "What annoying habits does your best friend have?",
+            "Does smoking bother you?",
+            "Do you get annoyed when other people display bad manners? Give some examples.",
+            "What is the most annoying thing for you?",
+            "What is the most annoying thing about your partner?",
+            "Do you annoy people with some of your habits?",
+            "What is something that your parents do that annoys you?",
+            "Can annoying someone be a good thing?",
+            "If something is annoying you, what do you usually do?",
+            "What are some things that annoy you but don't annoy your best friend?",
+            "How do you change annoying habits?",
+            "What are some things that car drivers do that annoy you?",
+            "Can you think of some things children do that annoy adults around them?",
+            "What is your pet peeve?",
+            "Does it annoy you when people don't use the right punctuation?",
+            "What kind of people annoy you?",
+            "Who is the most annoying person you know? Why?",
+            "How do you inform someone that they are being annoying?",
+            "Do you think other people find you annoying? Why?",
+            "Who is the most annoying celebrity? Why?",
+            "Which is more annoying: being caught in the rain without an umbrella, or finding out you don't have enough money to pay for something you really need?",
+            "Is there anything about your teacher that annoys you? What will you do about it?",
+            "Do you think it is annoying if people can't or don't speak your language?",
+            "Why do people get annoyed?",
+            "Do bandaids on ladies' feet annoy you?",
+            "What's the most annoying catchphrase or cliché you can think of?",
+            "What do people do on the subway that annoys you?",
+            "What do people do on the bus that annoys you?",
+            "What do people do on the street that annoys you?",
+            "Does it annoy you when people snore?"
+        ],
+        money: [
+            "Do you enjoy shopping?",
+            "What is your favorite store or place to shop?",
+            "Which store do you go to most often? Where is it, and why do you like to go there?",
+            "What online shopping websites do you use, and what kinds of products do you buy online?",
+            "What percentage of shopping do you think you do online versus at brick-and-mortar stores?",
+            "Which do you prefer: large stores or small stores?",
+            "Are you a price-conscious shopper?",
+            "Are you good at saving money?",
+            "Do you shop for famous brands?",
+            "Do you think famous brands are better?",
+            "Do you compare prices at different stores when you shop?",
+            "Do you ever buy second-hand things (\"used things\")?",
+            "Do you ever give money to charity?",
+            "Do you gamble?",
+            "Do you have a credit card? If so, do you have more than one?",
+            "Do you invest in the stock market?",
+            "Do you sometimes buy things that you don't need?",
+            "Have you ever bought a lottery ticket?",
+            "Which do you think is more important: love or money?",
+            "Would you say you manage your money well?",
+            "Do you think parents should give children money whenever they ask, or should children be given a weekly allowance?",
+            "Do you keep a budget and plan expenditures, such as setting a certain amount for food each month?",
+            "How much do you tend to spend on food each month?",
+            "Do you have any hobbies or habits that eat up your paychecks?",
+            "Is there anything you think you spend too much money on?",
+            "Have you bought anything recently which you now think was a waste of money?",
+            "Does the idea of borrowing money bother you?",
+            "How much money per month do you think a single person living on their own needs to earn to live comfortably? How about a married couple with children?",
+            "What would you say is the most popular get-rich-quick scheme in Taiwan?",
+            "Are you saving any money for a special purpose right now?",
+            "Do you know when to tip and how much to give in other countries?",
+            "Have you ever given money to a homeless person?",
+            "Have you ever had any money stolen from you?",
+            "In a marriage, do you think one person should handle the finances, or should both?",
+            "Why do people often want more money, no matter how much they already have (for example, Bill Gates or Steve Jobs)?"
+        ],
+        love: [
+            "Do you think an internet app is a good way to meet people?",
+            "Do you think it is possible to fall in love with a person you met through the internet? Why or why not?",
+            "Do you know anyone who has ever used an internet app to meet someone?",
+            "How do you define love, or what do you think the word love means?",
+            "Is there more than one kind of love?",
+            "Do you believe in love at first sight? Why or why not?",
+            "What do you think are some good ways to meet people?",
+            "What about TV dating shows? Would you go on a show like that?",
+            "Do you know anyone who has ever used a personal ad or a computer dating service?",
+            "Have you ever been on a blind date? How did it go?",
+            "How old were you when you went on your first date?",
+            "Do you think dating has changed in Taiwan in the last 20 years? What about the last 50 years? How?",
+            "What are some of the unwritten rules of dating in Taiwan?",
+            "Have you ever been in a situation of unequal attraction?",
+            "How much of an age difference is too much between partners for dating or marriage? Does it matter if a woman is older than the man?",
+            "Which do you think has a larger influence on marriage: a difference in age, education, class, or ethnic background?",
+            "What do you think most men want in a partner?",
+            "What do you think most women want in a partner?",
+            "Which do you think most women prefer: a rich partner they don't love, or a poor partner they do love?",
+            "Which do you think men prefer: a beautiful partner with low intelligence, or an intelligent partner with average looks?",
+            "Do you think married people are usually happier than single people?"
+        ],
+        free: [
+            "Do you have enough free time? When is your free time: morning, day, or evening?",
+            "Do you have free time on the weekends?",
+            "Do you like to watch movies?",
+            "What did you do last weekend? What are you doing this weekend?",
+            "When you have free time, what do you like to do? (Note: sleeping does not count as a free time activity.)",
+            "If you had more free time, what would you do with it?",
+            "Tell me about some good places to hang out. Why are they good?",
+            "Where do young people in this country usually spend their free time?",
+            "Do men and women spend their free time differently? How so? How do the men in your family usually spend their free time?",
+            "If it were suddenly announced that tomorrow was a national holiday, what would you do?",
+            "Are there any activities that you used to do but don't do anymore? Why did you stop?",
+            "Do you have a hobby? How long have you had your hobby? Why do you like doing it, and does it take a lot of money?",
+            "Do men and women have different hobbies?",
+            "Are there any hobbies you would like to try?",
+            "Are there any hobbies you can do in other countries, but not your own?"
+        ],
+        happy: [
+            "Are you a happy person?",
+            "What is happiness for you?",
+            "What do you think is the color of happiness?",
+            "Do you think that happiness lies within you, or does it depend upon other people and external things?",
+            "Can money buy happiness?",
+            "Is happiness a state of mind?",
+            "What makes you feel happy?",
+            "What are the three most important things for you to be happy?",
+            "Does happiness have a different meaning for each person?",
+            "Are single people happy?",
+            "Would you be happier with a soulmate or single?",
+            "Does having an animal or pet make you happy?",
+            "What is the effect that animals or pets have on people to make them feel happy?",
+            "What was the happiest time of your childhood?",
+            "Can you be happy if you are rich?",
+            "Can you be happy if you are poor?",
+            "How can you become happy again when you are sad?",
+            "Is happiness a goal?",
+            "How often do you feel really happy?",
+            "Are the people in your country generally very happy?",
+            "Are you very happy most of the time?",
+            "What makes you unhappy?",
+            "What's the most miserable you've been?",
+            "How happy are you compared with your friends?",
+            "Do you wake up happy every morning?",
+            "Do you agree that older people are less happy?",
+            "What is there to be happy about in the world today?",
+            "What affects your levels of happiness?",
+            "Does your happiness change during different times of the day, week, month, or year?",
+            "What is or was the happiest time of your life?",
+            "What do you think of the idea of a government Happiness Minister who is responsible for the happiness of the population?",
+            "Do you think some nations are happier than others?",
+            "What is missing in your life that would make you very happy?",
+            "Why are teenagers some of the happiest people in the world?",
+            "Do you feel that you have to work hard and be miserable now in order to be happy later?"
+        ],
+        school: [
+            "Do you think students should be required to wear school uniforms or choose their own clothing? Why or why not?",
+            "Should people go straight from school to university, or do something different?",
+            "Do you think a person can become a genius, or are they just born that way?",
+            "Are there things that your school teaches you that you think are not important?",
+            "Did you enjoy going to elementary school, junior high school, high school, or college?",
+            "What do you remember about your teachers? Who was your favorite teacher, and which teacher impressed you the most? Do you still stay in touch with your teachers? Were there any teachers you didn't like?",
+            "What subjects were you good at? What subjects were you bad at?",
+            "Have you ever lived in a school dormitory? Did you like it or not?",
+            "What realistic changes would you make to your country's education system?",
+            "What are the skills that separate good students from bad students?",
+            "Were/are you a good student? Why or why not?",
+            "Were good grades important to you?",
+            "Did teachers grade students fairly? Did you ever feel like you should have gotten a better grade than you did in a class?",
+            "Did you skip class very often?",
+            "Are straight-A students smarter than others, or just better at memorizing things? Did you really learn in school, or did you just memorize information to pass tests?",
+            "Do you think teachers are paid enough? Do you think teachers are well educated?",
+            "What are the qualities of a good teacher?",
+            "Why do you think people become teachers?",
+            "Do you know anyone who was homeschooled?",
+            "Are there things your school does not teach that you think it should?",
+            "Are there any subjects you wanted to study but weren't available at your school?",
+            "Which do you think is better: single-sex schools (all-male or all-female) or co-educational schools (mixed)?",
+            "What are some ways that students cheat in school? What is your attitude towards cheating? Have you ever cheated in school?",
+            "Did you study a foreign language in school? Was it taught well?",
+            "Do you know anyone who attended a private junior or senior high school? Do private junior or senior high schools offer higher quality education?",
+            "Does your country have good public universities? Which is better: private universities or public universities? Why? Is the tuition for public universities reasonable? Is it easy to get scholarships or government grants?",
+            "Have you ever studied abroad? How was it different from studying in your country?",
+            "Do you think your teachers gave too much homework? How much homework should teachers assign students?",
+            "Is it difficult for people without a college education to get good jobs where you live?"
+        ]
+    };
+
+    // 映射美化標籤名稱
+    const categoryNames = {
+        art: "🎨 藝術與文化",
+        edu_teach: "🏫 教育與教學",
+        env: "🌱 環境與動物保護",
+        food: "🍽️ 飲食與文化",
+        first: "🚀 人生初體驗",
+        personal: "📖 個人經歷與過往回憶",
+        annoy: "😤 惱人事物與生活習慣",
+        money: "💰 金錢、消費與理財",
+        love: "❤️ 戀愛、約會與婚姻",
+        free: "🎯 休閒生活與嗜好",
+        happy: "😊 幸福感與心理狀態",
+        school: "🎒 教育體制與學校生活"
+    };
+
+    // 抽題核心邏輯
+    function drawQuestion() {
+        const selectedCategory = document.getElementById('categorySelect').value;
+        let pool = [];
+        
+        if (selectedCategory === 'all') {
+            // 合併所有分類的題目
+            for (let cat in questionBank) {
+                questionBank[cat].forEach(q => {
+                    pool.push({ category: cat, text: q });
+                });
+            }
+        } else {
+            // 僅抓取選定分類
+            questionBank[selectedCategory].forEach(q => {
+                pool.push({ category: selectedCategory, text: q });
+            });
+        }
+
+        if (pool.length === 0) return;
+
+        // 隨機抽選
+        const randomIndex = Math.floor(Math.random() * pool.length);
+        const choice = pool[randomIndex];
+
+        // 渲染到網頁畫面上
+        document.getElementById('categoryBadge').innerText = categoryNames[choice.category].toUpperCase();
+        document.getElementById('questionDisplay').innerText = choice.text;
+    }
+
+    // 更新下方目前的總數統計
+    function updatePoolCount() {
+        const selectedCategory = document.getElementById('categorySelect').value;
+        const stats = document.getElementById('statsDisplay');
+        
+        if (selectedCategory === 'all') {
+            let total = 0;
+            for (let cat in questionBank) total += questionBank[cat].length;
+            stats.innerText = `目前題庫總計: ${total} 題`;
+        } else {
+            stats.innerText = `目前分類題庫計: ${questionBank[selectedCategory].length} 題`;
+        }
+    }
+
+    // 網頁載入時先執行一次統計
+    updatePoolCount();
+</script>
+
+</body>
+</html>
